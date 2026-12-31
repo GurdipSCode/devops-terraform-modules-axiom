@@ -1,33 +1,24 @@
-# Disable ANSI colors and cursor control sequences (fixes cursor not returning)
-colors: false
-no_tty: true
-
-# Tell all tools to avoid ANSI output
-env:
-  NO_COLOR: "true"
-
-output:
-  - execution_info
-  - execution_out
-  - skips
-  - failure
-
+# Local early feedback; Buildkite remains the binding validation gate.
+# Requires Lefthook 1.10.10+, OpenTofu, ggshield and PowerShell 7 on PATH.
 pre-commit:
   parallel: true
-  scripts:
-    "tofu-fmt.ps1":
-      runner: powershell
-    "tofu-validate.ps1":
-      runner: powershell
-    "tflint.ps1":
-      runner: powershell
-    "tofu-docs.ps1":
-      runner: powershell
-    "gitguardian.ps1":
-      runner: powershell
+  commands:
+    opentofu-format:
+      glob:
+        - "*.tf"
+        - "**/*.tf"
+        - "*.tofu"
+        - "**/*.tofu"
+        - "*.tfvars"
+        - "**/*.tfvars"
+        - "*.tofutest.hcl"
+        - "**/*.tofutest.hcl"
+      run: tofu fmt -check -recursive
 
-pre-push:
-  parallel: false
-  scripts:
-    "tofu-test.ps1":
-      runner: powershell
+    gitguardian:
+      run: ggshield secret scan pre-commit
+
+commit-msg:
+  commands:
+    conventional-commit:
+      run: pwsh -NoProfile -NonInteractive -File scripts/hooks/validate-commit-message.ps1 {1}
