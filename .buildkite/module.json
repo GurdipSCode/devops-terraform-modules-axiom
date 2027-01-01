@@ -1,0 +1,5 @@
+{
+  "templates_repository": "https://github.com/GurdipSCode/devops-buildkite-pipeline-templates.git",
+  "templates_commit": "df049d071c508d06d7e9f12694d8f927a1391357",
+  "module": "axiom"
+}
